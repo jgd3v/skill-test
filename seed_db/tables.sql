@@ -1,51 +1,51 @@
-CREATE TABLE classes(
+CREATE TABLE classes (
     id SERIAL PRIMARY KEY,
     name VARCHAR(50) UNIQUE,
     sections VARCHAR(50)
 );
 
-CREATE TABLE departments(
+CREATE TABLE departments (
     id SERIAL PRIMARY KEY,
     name VARCHAR(50) NOT NULL UNIQUE
 );
 
-CREATE TABLE sections(
+CREATE TABLE sections (
     id SERIAL PRIMARY KEY,
     name VARCHAR(50) NOT NULL UNIQUE
 );
 
-CREATE TABLE leave_policies(
+CREATE TABLE leave_policies (
     id SERIAL PRIMARY KEY,
     name VARCHAR(50) NOT NULL,
     is_active BOOLEAN DEFAULT true
 );
 
-CREATE TABLE roles(
+CREATE TABLE roles (
     id SERIAL PRIMARY KEY,
     name VARCHAR(50) UNIQUE,
     is_active BOOLEAN DEFAULT true,
     is_editable BOOLEAN DEFAULT true
 );
 
-CREATE TABLE users(
+CREATE TABLE users (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
     password VARCHAR(255) DEFAULT NULL,
     last_login TIMESTAMP DEFAULT NULL,
-    role_id INTEGER REFERENCES roles(id),
+    role_id INTEGER REFERENCES roles (id),
     created_dt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_dt TIMESTAMP DEFAULT NULL,
-    leave_policy_id INTEGER REFERENCES leave_policies(id) DEFAULT NULL,
+    leave_policy_id INTEGER REFERENCES leave_policies (id) DEFAULT NULL,
     is_active BOOLEAN DEFAULT false,
     reporter_id INTEGER DEFAULT NULL,
     status_last_reviewed_dt TIMESTAMP DEFAULT NULL,
-    status_last_reviewer_id INTEGER REFERENCES users(id) DEFAULT NULL,
+    status_last_reviewer_id INTEGER REFERENCES users (id) DEFAULT NULL,
     is_email_verified BOOLEAN DEFAULT false
 );
 
-CREATE TABLE user_profiles(
-    user_id INTEGER PRIMARY KEY REFERENCES users(id),
+CREATE TABLE user_profiles (
+    user_id INTEGER PRIMARY KEY REFERENCES users (id),
     gender VARCHAR(10) DEFAULT NULL,
     marital_status VARCHAR(50) DEFAULT NULL,
     join_dt DATE DEFAULT NULL,
@@ -53,19 +53,10 @@ CREATE TABLE user_profiles(
     experience VARCHAR(100) DEFAULT NULL,
     dob DATE DEFAULT NULL,
     phone VARCHAR(20) DEFAULT NULL,
-    class_name VARCHAR(50) REFERENCES classes(name)
-        ON UPDATE CASCADE
-        ON DELETE SET NULL
-        DEFAULT NULL,
-    section_name VARCHAR(50) REFERENCES sections(name)
-        ON UPDATE CASCADE
-        ON DELETE SET NULL
-        DEFAULT NULL,
+    class_name VARCHAR(50) REFERENCES classes (name) ON UPDATE CASCADE ON DELETE SET NULL DEFAULT NULL,
+    section_name VARCHAR(50) REFERENCES sections (name) ON UPDATE CASCADE ON DELETE SET NULL DEFAULT NULL,
     roll INTEGER DEFAULT NULL,
-    department_id INTEGER REFERENCES departments(id)
-        ON UPDATE CASCADE
-        ON DELETE SET NULL
-        DEFAULT NULL,
+    department_id INTEGER REFERENCES departments (id) ON UPDATE CASCADE ON DELETE SET NULL DEFAULT NULL,
     admission_dt DATE DEFAULT NULL,
     father_name VARCHAR(50) DEFAULT NULL,
     father_phone VARCHAR(20) DEFAULT NULL,
@@ -81,7 +72,7 @@ CREATE TABLE user_profiles(
     updated_dt TIMESTAMP DEFAULT NULL
 );
 
-CREATE TABLE access_controls(
+CREATE TABLE access_controls (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     path VARCHAR(100) DEFAULT NULL,
@@ -90,93 +81,87 @@ CREATE TABLE access_controls(
     hierarchy_id INTEGER DEFAULT NULL,
     type VARCHAR(50) DEFAULT NULL,
     method VARCHAR(10) DEFAULT NULL,
-    UNIQUE(path, method)
+    UNIQUE (path, method)
 );
 
-CREATE TABLE leave_status(
+CREATE TABLE leave_status (
     id SERIAL PRIMARY KEY,
     name VARCHAR(50) NOT NULL
 );
 
-CREATE TABLE user_leaves(
+CREATE TABLE user_leaves (
     id SERIAL PRIMARY KEY,
     user_id INTEGER REFERENCES users (id) NOT NULL,
-    leave_policy_id INTEGER REFERENCES leave_policies(id) DEFAULT NULL,
+    leave_policy_id INTEGER REFERENCES leave_policies (id) DEFAULT NULL,
     from_dt DATE NOT NULL,
     to_dt DATE NOT NULL,
     note VARCHAR(100),
     submitted_dt TIMESTAMP DEFAULT NULL,
     updated_dt TIMESTAMP DEFAULT NULL,
     approved_dt TIMESTAMP DEFAULT NULL,
-    approver_id INTEGER REFERENCES users(id),
-    status INTEGER REFERENCES leave_status(id)
+    approver_id INTEGER REFERENCES users (id),
+    status INTEGER REFERENCES leave_status (id)
 );
 
-CREATE TABLE class_teachers(
+CREATE TABLE class_teachers (
     id SERIAL PRIMARY KEY,
-    teacher_id INTEGER REFERENCES users(id),
-    class_name VARCHAR(50) REFERENCES classes(name)
-        ON UPDATE CASCADE
-        ON DELETE SET NULL,
-    section_name VARCHAR(30) REFERENCES sections(name)
-        ON UPDATE CASCADE
-        ON DELETE SET NULL
+    teacher_id INTEGER REFERENCES users (id),
+    class_name VARCHAR(50) REFERENCES classes (name) ON UPDATE CASCADE ON DELETE SET NULL,
+    section_name VARCHAR(30) REFERENCES sections (name) ON UPDATE CASCADE ON DELETE SET NULL
 );
 
-CREATE TABLE notice_status(
+CREATE TABLE notice_status (
     id SERIAL PRIMARY KEY,
     name VARCHAR(50) NOT NULL UNIQUE,
     alias VARCHAR(50) NOT NULL UNIQUE
 );
 
-CREATE TABLE notices(
+CREATE TABLE notices (
     id SERIAL PRIMARY KEY,
-    author_id INTEGER REFERENCES users(id),
+    author_id INTEGER REFERENCES users (id),
     title VARCHAR(100) NOT NULL,
     description VARCHAR(400) NOT NULL,
-    status INTEGER REFERENCES notice_status(id) DEFAULT NULL,
+    status INTEGER REFERENCES notice_status (id) DEFAULT NULL,
     created_dt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_dt TIMESTAMP DEFAULT NULL,
     reviewed_dt TIMESTAMP DEFAULT NULL,
-    reviewer_id INTEGER REFERENCES users(id) DEFAULT NULL,
+    reviewer_id INTEGER REFERENCES users (id) DEFAULT NULL,
     recipient_type VARCHAR(20) NOT NULL,
     recipient_role_id INTEGER DEFAULT NULL,
     recipient_first_field VARCHAR(20) DEFAULT NULL
 );
 
 CREATE TABLE user_refresh_tokens (
-  id SERIAL PRIMARY KEY,
-  token TEXT NOT NULL,
-  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-  issued_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  expires_at TIMESTAMPTZ NOT NULL
+    id SERIAL PRIMARY KEY,
+    token TEXT NOT NULL,
+    user_id INTEGER REFERENCES users (id) ON DELETE CASCADE,
+    issued_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expires_at TIMESTAMPTZ NOT NULL
 );
 
-CREATE TABLE permissions(
+CREATE TABLE permissions (
     id SERIAL PRIMARY KEY,
-    role_id INTEGER REFERENCES roles(id),
-    access_control_id INTEGER REFERENCES access_controls(id),
+    role_id INTEGER REFERENCES roles (id),
+    access_control_id INTEGER REFERENCES access_controls (id),
     type VARCHAR(20) DEFAULT NULL,
-    UNIQUE(role_id, access_control_id)
+    UNIQUE (role_id, access_control_id)
 );
 
-CREATE TABLE notice_recipient_types(
+CREATE TABLE notice_recipient_types (
     id SERIAL PRIMARY KEY,
-    role_id INTEGER REFERENCES roles(id),
+    role_id INTEGER REFERENCES roles (id),
     primary_dependent_name VARCHAR(100) DEFAULT NULL,
     primary_dependent_select VARCHAR(100) DEFAULT NULL
 );
 
 CREATE TABLE user_leave_policy (
     id SERIAL PRIMARY KEY,
-    user_id INTEGER REFERENCES users(id) DEFAULT NULL,
-    leave_policy_id INTEGER REFERENCES leave_policies(id) DEFAULT NULL,
+    user_id INTEGER REFERENCES users (id) DEFAULT NULL,
+    leave_policy_id INTEGER REFERENCES leave_policies (id) DEFAULT NULL,
     UNIQUE (user_id, leave_policy_id)
 );
 
-
 -- functions
-DROP FUNCTION IF EXISTS staff_add_update(JSONB);
 CREATE OR REPLACE FUNCTION public.staff_add_update(data jsonb)
 RETURNS TABLE("userId" INTEGER, status boolean, message TEXT, description TEXT) 
 LANGUAGE 'plpgsql'
@@ -293,9 +278,7 @@ EXCEPTION
 END;
 $BODY$;
 
-
 --student add/update
-DROP FUNCTION IF EXISTS student_add_update(JSONB);
 CREATE OR REPLACE FUNCTION public.student_add_update(data jsonb)
 RETURNS TABLE("userId" INTEGER, status boolean, message TEXT, description TEXT) 
 LANGUAGE 'plpgsql'
@@ -425,8 +408,6 @@ EXCEPTION
 END;
 $BODY$;
 
-
-DROP FUNCTION IF EXISTS public.get_dashboard_data(INTEGER);
 CREATE OR REPLACE FUNCTION get_dashboard_data(_user_id INTEGER)
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -727,8 +708,8 @@ BEGIN
 END;
 $BODY$;
 
+DROP FUNCTION IF EXISTS public.get_notices (INTEGER);
 
-DROP FUNCTION IF EXISTS public.get_notices(INTEGER);
 CREATE OR REPLACE FUNCTION get_notices(_user_id INTEGER)
 RETURNS TABLE (
     id INTEGER,
